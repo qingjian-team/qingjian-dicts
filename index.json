@@ -382,6 +382,24 @@
       "official": true
     },
     {
+      "id": "reigns",
+      "name": "年号表",
+      "kind": "reigns",
+      "language": "zh",
+      "version": "1.0.0",
+      "tag": "reigns-v1.0.0",
+      "bytes": 18215,
+      "qj_format": 0,
+      "license": "CC-BY-SA-4.0",
+      "description": "中国历史年号表：时期、年号、君主、起讫年份与农历月份、是否主线王朝，1,138 条，随输入法安装，供 v 模式补年号写法。",
+      "author": {
+        "name": "px9006",
+        "url": "https://github.com/px9006"
+      },
+      "machine_generated": "整理自中文维基百科《中国年号列表》（2026-12-17 获取），去掉维基标记、转简体；缺失的农历月留 0；标出主线王朝的年号；崇祯/顺治/康熙/乾隆的改元月按史实补齐。",
+      "official": true
+    },
+    {
       "id": "stroke",
       "name": "笔画",
       "kind": "codes",
