@@ -17,6 +17,7 @@ import gzip
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,6 +44,10 @@ def sha256(path: Path) -> str:
 
 
 def build_qj(directory: Path, meta: dict, stage: Path) -> Path:
+    if meta["kind"] == "reigns":
+        out = stage / f"{meta['id']}.tsv"
+        shutil.copyfile(directory / meta["files"][0], out)
+        return out
     if not CONVERT.is_file():
         sys.exit(f"找不到 dict-convert：{CONVERT}")
     if meta.get("format", "tsv") != "tsv" or not meta.get("files"):
@@ -88,12 +93,19 @@ def pack(directory: Path) -> Path:
     with tempfile.TemporaryDirectory() as stage_name:
         stage = Path(stage_name)
         qj = build_qj(directory, meta, stage)
-        subprocess.run([str(CONVERT), "--out-dir", str(stage), "qjz", str(qj)], check=True)
         target = out / f"{meta['id']}.qjz"
-        qj.with_suffix(".qjz").replace(target)
-    with gzip.open(target, "rb") as file:
-        header = file.read(12)
-    qj_format = int.from_bytes(header[8:10], "little")
+        if meta["kind"] == "reigns":
+            # 年号表是纯文本表，不是 .qj 词库：直接 gzip 成 .qjz，qj_format 记 0；输入法按 kind 当 TSV 解开。
+            with qj.open("rb") as source, target.open("wb") as raw:
+                with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as packed:
+                    shutil.copyfileobj(source, packed)
+            qj_format = 0
+        else:
+            subprocess.run([str(CONVERT), "--out-dir", str(stage), "qjz", str(qj)], check=True)
+            qj.with_suffix(".qjz").replace(target)
+            with gzip.open(target, "rb") as file:
+                header = file.read(12)
+            qj_format = int.from_bytes(header[8:10], "little")
     if target.stat().st_size > PART_LIMIT:
         sys.exit(f"{directory}: 压完 {target.stat().st_size} 字节，超过一块的上限，要先补上切块")
     piece = {"bytes": target.stat().st_size, "sha256": sha256(target)}
