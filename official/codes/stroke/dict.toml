@@ -12,5 +12,5 @@ machine_generated = false
 bundled = true
 # 笔顺只有一份，在 official/chars/stroke-order
 files = ["../../chars/stroke-order/stroke-order.tsv"]
-# 词的编码按这本词库算，基础词库加了词要重打这本、升版本
-dictionary = "../../lexicon/zh/base/words.tsv"
+# 词的编码按基础词库（dict.toml 的全部 files）算，基础词库加了词要重打这本、升版本
+dictionary = "../../lexicon/zh/base/dict.toml"

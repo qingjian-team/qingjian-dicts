@@ -4,7 +4,7 @@
     python3 tools/general.py <交付稿.tsv 或按首字母拆开的目录>
 
 规则与输入法仓库 dict-convert `lexicon/general.rs` 的 merge 一致，整理完和基础词库互不重复，打包时不再处理：
-- 基础词库（words.tsv + supplement.tsv）已有同词同音（不计声调）的，剔掉；
+- 基础词库（base/dict.toml 的全部 files）已有同词同音（不计声调）的，剔掉；
 - 权重换算成基础词库的词频尺度：两边共有的词上拟合 ln(词频+1) = 截距 + 斜率·ln(权重+1)（最小二乘）；
 - 基础词库有这个词、但读音不同的，换算后再除以 8（多半是误读，别和正读抢位置）。
 基础词库换版本后要重跑一遍，tools/check.py 会查两边有没有重复。
@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 import re
 import sys
+import tomllib
 from collections import defaultdict
 from pathlib import Path
 
@@ -26,9 +27,10 @@ TONES = re.compile(r"[1-5]")
 
 
 def base_entries() -> dict[tuple[str, str], int]:
-    """基础词库的（词, 无声调读音）→ 词频。"""
+    """基础词库的（词, 无声调读音）→ 词频（从 base/dict.toml 的 files 读取）。"""
+    meta = tomllib.loads((BASE / "dict.toml").read_text("utf-8"))
     entries = {}
-    for name in ("words.tsv", "supplement.tsv"):
+    for name in meta.get("files") or []:
         for line in (BASE / name).read_text("utf-8").splitlines():
             if not line or line.startswith("#"):
                 continue

@@ -234,16 +234,27 @@ def first_column(file: Path, need_count: bool = False) -> set[str]:
     return words
 
 
+def base_files() -> list[Path]:
+    """基础词库 dict.toml 声明的全部数据文件。"""
+    meta = tomllib.loads((BASE / "dict.toml").read_text("utf-8"))
+    return [BASE / name for name in (meta.get("files") or [])]
+
+
 def check_base_inputs() -> list[str]:
-    """重新生成基础词库时少给一份 --extra-words，那批词会悄悄没了：inputs/ 的每个词都要在基础词库或领域词库里。"""
-    generated = first_column(BASE / "words.tsv") | first_column(BASE / "supplement.tsv")
+    """若仍保留历史 inputs/ 补充表，确保其中的词都在基础词库或领域词库里。"""
+    existing_extra = [name for name in EXTRA_WORDS if (BASE / "inputs" / name).is_file()]
+    if not existing_extra:
+        return []
+    generated: set[str] = set()
+    for file in base_files():
+        generated |= first_column(file)
     for words in sorted((ROOT / "official/lexicon/zh/domains").glob("*/words.tsv")):
         generated |= first_column(words)
     errors = []
-    for name in EXTRA_WORDS:
+    for name in existing_extra:
         missing = sorted(first_column(BASE / "inputs" / name, need_count=True) - generated)
         if missing:
-            errors.append(f"inputs/{name} 里 {len(missing)} 个词不在 words.tsv 与领域词库里（重新生成时漏了 --extra-words？）：{missing[:10]}")
+            errors.append(f"inputs/{name} 里 {len(missing)} 个词不在基础词库与领域词库里（重新生成时漏了 --extra-words？）：{missing[:10]}")
     return errors
 
 
@@ -264,7 +275,9 @@ def entry_keys(file: Path) -> set[tuple[str, str]]:
 
 def check_general_overlap() -> list[str]:
     """通用扩展词库整理时已经剔掉了基础词库有的同词同音（tools/general.py）；直接拷交付稿进来会带回几十万条重复、词频也没换算。"""
-    base = entry_keys(BASE / "words.tsv") | entry_keys(BASE / "supplement.tsv")
+    base: set[tuple[str, str]] = set()
+    for file in base_files():
+        base |= entry_keys(file)
     overlap = sorted(key for file in sorted((GENERAL / "words").glob("*.tsv")) for key in entry_keys(file) & base)
     if not overlap:
         return []

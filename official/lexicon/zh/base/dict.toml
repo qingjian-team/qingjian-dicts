@@ -11,5 +11,22 @@ homepage = "https://github.com/qingjian-team/qingjian-dicts"
 license = "MIT AND Unicode-3.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later"
 machine_generated = "部分：多音字词读音由 LLM 标注并对照 Unihan 校验"
 bundled = true
-# inputs/ 下的补充表已经并进 words.tsv，是重新生成它时的输入，不再单独打包（见 BUILD.md）
-files = ["words.tsv", "supplement.tsv"]
+# 分类词表在 words/ 下（见 words/README.md）；supplement.tsv 待 Batch 10-30 清洗后并入 words/ 并移除
+files = [
+  "words/chars/standard.tsv",
+  "words/chars/rare.tsv",
+  "words/core/common.tsv",
+  "words/core/idioms.tsv",
+  "words/core/phrases.tsv",
+  "words/core/colloquial.tsv",
+  "words/entities/brands.tsv",
+  "words/entities/mixed.tsv",
+  "words/entities/people.tsv",
+  "words/entities/places.tsv",
+  "words/topics/tech.tsv",
+  "words/topics/culture.tsv",
+  "words/topics/life.tsv",
+  "words/topics/science.tsv",
+  "words/topics/slang.tsv",
+  "supplement.tsv",
+]
