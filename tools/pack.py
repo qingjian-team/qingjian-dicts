@@ -92,15 +92,6 @@ def build_qj(directory: Path, meta: dict, stage: Path) -> Path:
     elif kind == "codes":
         out = stage / f"{meta['id']}.qj"
         dictionary = directory / meta["dictionary"]
-        if dictionary.name == "dict.toml":
-            dict_meta = tomllib.loads(dictionary.read_text("utf-8"))
-            merged_dict = stage / "codes-dict.tsv"
-            with merged_dict.open("w", encoding="utf-8", newline="\n") as out_tsv:
-                for rel in dict_meta.get("files") or []:
-                    for line in (dictionary.parent / rel).read_text("utf-8").splitlines():
-                        if line and not line.startswith("#"):
-                            out_tsv.write(line + "\n")
-            dictionary = merged_dict
         args = ["pack", "codes", "--stroke", str(stroke_digits(Path(inputs[0]), stage)), "--dict", str(dictionary), "--output", str(out)]
     elif kind == "pronunciation":
         out = stage / f"{meta['id']}.qj"

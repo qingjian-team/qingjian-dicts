@@ -3,7 +3,7 @@ name = "笔画"
 kind = "codes"
 language = "zh"
 version = "1.1.0"
-description = "辅码用的笔画码表：单字取前 4 笔加末笔，词取每个字的首笔"
+description = "辅码用的笔画码表：单字取前 4 笔加末笔，词由输入法按单字推导"
 author = { name = "青简", url = "https://qingjian.app" }
 credits = ["takushun-wu（han-ideographs-stroke-order）"]
 homepage = "https://github.com/takushun-wu/han-ideographs-stroke-order"
@@ -12,5 +12,6 @@ machine_generated = false
 bundled = true
 # 笔顺只有一份，在 official/chars/stroke-order
 files = ["../../chars/stroke-order/stroke-order.tsv"]
-# 词的编码按基础词库（dict.toml 的全部 files）算，基础词库加了词要重打这本、升版本
-dictionary = "../../lexicon/zh/base/dict.toml"
+# 只按常用单字表打单字码；多字词由运行时 stroke_word_rules（AaBa / AaBaCa / AaBaCaZa）按单字实时推导，
+# 体积从 ~3 MB 降到 ~250 KB，且基础词库增删多字词时无需重打笔画表
+dictionary = "../../lexicon/zh/base/words/chars/standard.tsv"
