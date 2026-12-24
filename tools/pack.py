@@ -31,6 +31,12 @@ CONVERT = Path(os.environ.get("QINGJIAN_DICT_CONVERT", ROOT.parent / "ime/target
 # Gitee 单个附件的上限留出余量；超了要像模型仓库那样切块
 PART_LIMIT = 95 * 1000 * 1000
 
+# 原样发 TSV、不打成 .qj 的类别
+PLAIN_KINDS = ("reigns", "chars")
+
+# 笔顺表写键位（h s p n z），dict-convert 的 pack codes 读数字写法
+STROKE_DIGITS = str.maketrans("hspz", "1235")
+
 sys.path.insert(0, str(ROOT / "tools"))
 import index  # noqa: E402
 
@@ -43,8 +49,19 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def stroke_digits(source: Path, stage: Path) -> Path:
+    """把笔顺表转成 pack codes 读的 `字\\t数字笔顺`。"""
+    out = stage / "stroke-digits.tsv"
+    with out.open("w", encoding="utf-8", newline="\n") as file:
+        for line in source.read_text("utf-8").splitlines():
+            if line and not line.startswith("#"):
+                char, strokes = line.split("\t")[:2]
+                file.write(f"{char}\t{strokes.translate(STROKE_DIGITS)}\n")
+    return out
+
+
 def build_qj(directory: Path, meta: dict, stage: Path) -> Path:
-    if meta["kind"] == "reigns":
+    if meta["kind"] in PLAIN_KINDS:
         out = stage / f"{meta['id']}.tsv"
         shutil.copyfile(directory / meta["files"][0], out)
         return out
@@ -75,7 +92,7 @@ def build_qj(directory: Path, meta: dict, stage: Path) -> Path:
     elif kind == "codes":
         out = stage / f"{meta['id']}.qj"
         dictionary = directory / meta["dictionary"]
-        args = ["pack", "codes", "--stroke", inputs[0], "--dict", str(dictionary), "--output", str(out)]
+        args = ["pack", "codes", "--stroke", str(stroke_digits(Path(inputs[0]), stage)), "--dict", str(dictionary), "--output", str(out)]
     elif kind == "pronunciation":
         out = stage / f"{meta['id']}.qj"
         args = ["pack", "pronunciations", "--input", inputs[0], "--output", str(out)]
@@ -94,8 +111,8 @@ def pack(directory: Path) -> Path:
         stage = Path(stage_name)
         qj = build_qj(directory, meta, stage)
         target = out / f"{meta['id']}.qjz"
-        if meta["kind"] == "reigns":
-            # 年号表是纯文本表，不是 .qj 词库：直接 gzip 成 .qjz，qj_format 记 0；输入法按 kind 当 TSV 解开。
+        if meta["kind"] in PLAIN_KINDS:
+            # 纯文本表，不是 .qj 词库：直接 gzip 成 .qjz，qj_format 记 0；输入法按 kind 当 TSV 解开。
             with qj.open("rb") as source, target.open("wb") as raw:
                 with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as packed:
                     shutil.copyfileobj(source, packed)

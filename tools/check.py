@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import ipaddress
+import posixpath
 import re
 import subprocess
 import sys
@@ -21,12 +22,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SECTIONS = ("official", "community")
 
-KINDS = {"base", "extra", "glossary", "wordlist", "pronunciation", "scheme", "codes", "reigns"}
+KINDS = {"base", "extra", "glossary", "wordlist", "pronunciation", "scheme", "codes", "reigns", "chars"}
 FORMATS = {"tsv", "rime", "words"}
 
 # 允许的 SPDX 许可：能随开源输入法再分发、允许商用与修改。NC / ND 一类不收，见 CONTRIBUTING.md「许可」。
 LICENSES = {
     "CC0-1.0",
+    "CC-BY-3.0",
     "CC-BY-4.0",
     "CC-BY-SA-4.0",
     "MIT",
@@ -100,8 +102,8 @@ def check_meta(path: Path, meta: dict, section: str) -> list[str]:
     rel = path.parent.relative_to(ROOT).parts
     if rel[:2] in (("official", "lexicon"), ("official", "glossary")) and len(rel) > 2 and rel[2] != meta["language"]:
         errors.append(f"放在 {'/'.join(rel[:3])} 下，language 却是 {meta['language']!r}")
-    if meta["kind"] in ("pronunciation", "scheme", "codes", "reigns") and not meta.get("bundled"):
-        errors.append("音标表、形码方案、辅码码表与年号表现在只随包（bundled = true），设置页的下载列表不列它们")
+    if meta["kind"] in ("pronunciation", "scheme", "codes", "reigns", "chars") and not meta.get("bundled"):
+        errors.append("音标表、形码方案、辅码码表、年号表与单字表现在只随包（bundled = true），设置页的下载列表不列它们")
     if meta["kind"] == "codes" and not (path.parent / str(meta.get("dictionary", ""))).is_file():
         errors.append("辅码码表要写 dictionary：算词的编码用的词库（相对本目录的路径）")
     if "glossary" in meta:
@@ -147,6 +149,13 @@ def check_meta(path: Path, meta: dict, section: str) -> list[str]:
     return errors
 
 
+def check_strokes(file: Path, number: int, fields: list[str]) -> list[str]:
+    ok = len(fields) in (2, 3) and len(fields[0]) == 1 and fields[1] and not set(fields[1]) - set("hspnz")
+    if ok and (len(fields) == 2 or fields[2] == "aux"):
+        return []
+    return [f"{file.name}:{number} 笔顺表要写成「字\\t笔顺」，笔顺只用 h s p n z，只给辅码用的字第三列写 aux"]
+
+
 def check_text(file: Path, kind: str, fmt: str) -> list[str]:
     data = file.read_bytes()
     if data.startswith(b"\xef\xbb\xbf"):
@@ -179,8 +188,12 @@ def check_text(file: Path, kind: str, fmt: str) -> list[str]:
             if len(fields) not in (2, 3) or not fields[1].isascii() or not fields[1].isalpha() or (len(fields) == 3 and not fields[2].isdigit()):
                 errors.append(f"{file.name}:{number} 码表要写成「词\\t编码\\t词频」，编码只用字母")
         elif fmt == "tsv" and kind == "codes":
-            if len(fields) != 2 or len(fields[0]) != 1 or not fields[1] or set(fields[1]) - set("1235n"):
-                errors.append(f"{file.name}:{number} 笔画表要写成「字\\t笔顺」，笔顺只用 1 2 3 5 n")
+            errors += check_strokes(file, number, fields)
+        elif fmt == "tsv" and kind == "chars" and file.name == "stroke-order.tsv":
+            errors += check_strokes(file, number, fields)
+        elif fmt == "tsv" and kind == "chars":
+            if len(fields) != 5 or len(fields[0]) != 1 or not len(fields[2].split(" ")) == len(fields[3].split(" ")) == len(fields[4].split(" ")):
+                errors.append(f"{file.name}:{number} 拆字表要写成「字\\t读音\\t拆法\\t拆法读音\\t来源」，后三列的拆法条数一样多")
         elif fmt == "tsv" and kind == "reigns":
             ok = len(fields) == 8 and fields[7] in ("0", "1")
             if ok:
@@ -282,7 +295,7 @@ def check_versions(since: str) -> int:
             continue
         directory = path.parent.relative_to(ROOT).as_posix()
         packed = ["dict.toml", *(meta.get("files") or [])]
-        touched = [name for name in packed if f"{directory}/{name}" in changed]
+        touched = [name for name in packed if posixpath.normpath(f"{directory}/{name}") in changed]
         if touched and meta["version"] == old[meta["id"]]:
             print(f"{directory}: 改了 {'、'.join(touched)}，version 还是 {meta['version']}，要升一号")
             failed += 1

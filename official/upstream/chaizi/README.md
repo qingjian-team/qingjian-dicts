@@ -21,21 +21,15 @@
 
 `□` 这类方框符号是拆字字典里的占位部件，不是字：字列直接跳过，只作为部件留在拆法里。
 
-部件别名表（俗名读音、CNS 没有的笔画符号）是青简手工维护、直接编进输入法的，不在本目录，在输入法仓库的 `crates/qingjian-core/data/parts.tsv`。
+部件别名表（俗名读音、笔顺数据里没有的笔画符号）是青简手工维护、直接编进输入法的，不在本目录，在输入法仓库的 `crates/qingjian-core/data/parts.tsv`。
 
 ## 生成
 
 生成工具在输入法仓库（[qingjian-team/qingjian](https://github.com/qingjian-team/qingjian)），下面的命令在输入法仓库根目录跑，本仓库与它放在同一级目录。
 
 ```bash
-# 拆字表：简体 + 繁体 + 繁简索引 + 词库读音（../qingjian-dicts/official/lexicon/zh/base/words.tsv） → crates/qingjian-core/data/chaizi.tsv
-cargo run -p qingjian-dict-convert -- --out-dir crates/qingjian-core/data chaizi
-
-# 笔顺表（键位形式，给问字模式按笔画找字）：把部件别名表也当一张字表传进去，部件的笔顺才补得上
-cargo run -p qingjian-dict-convert -- --out-dir crates/qingjian-core/data stroke \
-  --cns-count data/cns/CNS_stroke.txt \
-  --filter ../qingjian-dicts/official/upstream/01_characters/standard_8105.tsv,../qingjian-dicts/official/upstream/chaizi/chaizi-ft.txt,crates/qingjian-core/data/parts.tsv \
-  --output crates/qingjian-core/data/stroke.tsv --keys
+# 拆字表：简体 + 繁体 + 繁简索引 + 词库读音 → official/chars/chaizi/chaizi.tsv
+cargo run -p qingjian-dict-convert -- --out-dir ../qingjian-dicts/official/chars/chaizi chaizi
 ```
 
-产物都是生成物，随包前由 `cargo run -p qingjian-dict-convert -- pack codes` 另算码表（辅码态用，与本目录无关）。
+笔顺表的生成见 [`official/upstream/stroke`](../stroke/README.md)。生成后升 `official/chars/chaizi` 的版本。
