@@ -1,0 +1,14 @@
+id = "chaizi"
+name = "拆字表"
+kind = "chars"
+language = "zh"
+version = "1.0.0"
+description = "单字拆成哪几个部件、部件怎么读，17,334 字，随输入法安装，供问字模式按部件读音找字。"
+author = { name = "青简", url = "https://qingjian.app" }
+credits = ["開放詞典網（漢語拆字字典）", "toolsfox", "luo jiyin", "YIMING LI"]
+homepage = "http://kaifangcidian.com/"
+# 拆法来自開放詞典網（CC BY 3.0），读音与字的先后取自青简基础词库，许可跟着基础词库
+license = "CC-BY-3.0 AND MIT AND Unicode-3.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later"
+machine_generated = false
+bundled = true
+files = ["chaizi.tsv"]

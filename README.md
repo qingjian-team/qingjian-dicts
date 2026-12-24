@@ -18,6 +18,7 @@
 | `official/glossary/<语言>` | 候选词右侧的释义表；英语随输入法安装，其余按需下载 |
 | `official/schemes/<方案>` | 形码方案的码表（五笔 86），随输入法安装 |
 | `official/codes/<码表>` | 辅码码表（笔画），随输入法安装 |
+| `official/chars/<表>` | 单字表：笔顺（`stroke-order`）与拆字（`chaizi`），随输入法安装 |
 | `official/reigns/<id>` | 年号表（中国历代年号与起讫农历月份），随输入法安装 |
 | `official/upstream` | 上面几本的上游原始数据与许可原文 |
 | `community/<id>` | 第三方词库，每本一个目录，带自己的许可与说明 |

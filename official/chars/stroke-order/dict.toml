@@ -1,0 +1,13 @@
+id = "stroke-order"
+name = "笔顺表"
+kind = "chars"
+language = "zh"
+version = "1.0.0"
+description = "单字的标准笔顺，17,724 字，按国标 GF 0023—2020，随输入法安装，供问字模式按笔顺找字；辅码的笔画码表也从它算。"
+author = { name = "青简", url = "https://qingjian.app" }
+credits = ["takushun-wu（han-ideographs-stroke-order）"]
+homepage = "https://github.com/takushun-wu/han-ideographs-stroke-order"
+license = "CC0-1.0"
+machine_generated = false
+bundled = true
+files = ["stroke-order.tsv"]
