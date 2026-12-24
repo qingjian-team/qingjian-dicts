@@ -260,17 +260,17 @@
       "name": "基础词库",
       "kind": "base",
       "language": "zh",
-      "version": "1.0.1",
-      "tag": "base-v1.0.1",
-      "bytes": 5897846,
+      "version": "1.1.0",
+      "tag": "base-v1.1.0",
+      "bytes": 5854744,
       "qj_format": 1,
       "license": "MIT AND Unicode-3.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later",
-      "description": "随输入法安装的基础词库：规范汉字、现代汉语常用词、语料高频领域词、短语、品牌词、中英混杂词与从通用扩展词库挑进来的词（supplement.tsv），带语料词频。",
+      "description": "随输入法安装的基础词库：按单字、通用核心、实体、主题分类拆表（words/），全量带规范声调与语料词频。",
       "author": {
         "name": "青简",
         "url": "https://qingjian.app"
       },
-      "machine_generated": "部分：多音字词读音由 LLM 标注并对照 Unihan 校验",
+      "machine_generated": "部分：多音字词读音与全量分类审校经 LLM 校验并对照 Unihan/现汉审音",
       "official": true
     },
     {
@@ -350,9 +350,9 @@
       "name": "通用扩展词库",
       "kind": "extra",
       "language": "zh",
-      "version": "1.0.1",
-      "tag": "general-v1.0.1",
-      "bytes": 22654704,
+      "version": "1.0.2",
+      "tag": "general-v1.0.2",
+      "bytes": 22649279,
       "qj_format": 1,
       "license": "CC-BY-SA-4.0",
       "description": "青简从自有语料挖出的 2～30 字词约 127 万条（基础词库已有的不重复收），排在基础词库之后；仍在持续清洗，部分词形和读音待审核。",
@@ -400,6 +400,24 @@
       "official": true
     },
     {
+      "id": "misreadings",
+      "name": "错音纠错表",
+      "kind": "misreadings",
+      "language": "zh",
+      "version": "1.0.0",
+      "tag": "misreadings-v1.0.0",
+      "bytes": 78230,
+      "qj_format": 0,
+      "license": "CC-BY-SA-4.0",
+      "description": "大众常见错音容错与正音提示表（按《现代汉语词典》第 7 版审音，如打 tengman 出「藤蔓 wàn」），支持一词多错音与双字同错，随输入法安装。",
+      "author": {
+        "name": "青简",
+        "url": "https://qingjian.app"
+      },
+      "machine_generated": "初稿在基础词库 30 批 LLM 审校中同步挖掘，再经一轮定向终审、多错音补全与程序化读音/索引校验生成",
+      "official": true
+    },
+    {
       "id": "reigns",
       "name": "年号表",
       "kind": "reigns",
@@ -422,12 +440,12 @@
       "name": "笔画",
       "kind": "codes",
       "language": "zh",
-      "version": "1.1.0",
-      "tag": "stroke-v1.1.0",
-      "bytes": 1158688,
+      "version": "1.1.1",
+      "tag": "stroke-v1.1.1",
+      "bytes": 89882,
       "qj_format": 1,
       "license": "CC0-1.0",
-      "description": "辅码用的笔画码表：单字取前 4 笔加末笔，词取每个字的首笔",
+      "description": "辅码用的笔画码表：单字取前 4 笔加末笔，词由输入法按单字推导",
       "author": {
         "name": "青简",
         "url": "https://qingjian.app"
