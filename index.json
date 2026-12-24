@@ -274,6 +274,24 @@
       "official": true
     },
     {
+      "id": "chaizi",
+      "name": "拆字表",
+      "kind": "chars",
+      "language": "zh",
+      "version": "1.0.0",
+      "tag": "chaizi-v1.0.0",
+      "bytes": 310094,
+      "qj_format": 0,
+      "license": "CC-BY-3.0 AND MIT AND Unicode-3.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later",
+      "description": "单字拆成哪几个部件、部件怎么读，17,334 字，随输入法安装，供问字模式按部件读音找字。",
+      "author": {
+        "name": "青简",
+        "url": "https://qingjian.app"
+      },
+      "machine_generated": null,
+      "official": true
+    },
+    {
       "id": "domain-idioms",
       "name": "成语词库",
       "kind": "extra",
@@ -404,12 +422,30 @@
       "name": "笔画",
       "kind": "codes",
       "language": "zh",
-      "version": "1.0.0",
-      "tag": "stroke-v1.0.0",
-      "bytes": 1060438,
+      "version": "1.1.0",
+      "tag": "stroke-v1.1.0",
+      "bytes": 1158688,
       "qj_format": 1,
-      "license": "OFL-1.1",
+      "license": "CC0-1.0",
       "description": "辅码用的笔画码表：单字取前 4 笔加末笔，词取每个字的首笔",
+      "author": {
+        "name": "青简",
+        "url": "https://qingjian.app"
+      },
+      "machine_generated": null,
+      "official": true
+    },
+    {
+      "id": "stroke-order",
+      "name": "笔顺表",
+      "kind": "chars",
+      "language": "zh",
+      "version": "1.0.0",
+      "tag": "stroke-order-v1.0.0",
+      "bytes": 110998,
+      "qj_format": 0,
+      "license": "CC0-1.0",
+      "description": "单字的标准笔顺，17,724 字，按国标 GF 0023—2020，随输入法安装，供问字模式按笔顺找字；辅码的笔画码表也从它算。",
       "author": {
         "name": "青简",
         "url": "https://qingjian.app"
