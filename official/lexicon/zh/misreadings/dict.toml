@@ -1,0 +1,12 @@
+id = "misreadings"
+name = "错音纠错表"
+kind = "misreadings"
+language = "zh"
+version = "1.0.0"
+description = "大众常见错音容错与正音提示表（按《现代汉语词典》第 7 版审音，如打 tengman 出「藤蔓 wàn」），支持一词多错音与双字同错，随输入法安装。"
+author = { name = "青简", url = "https://qingjian.app" }
+homepage = "https://github.com/qingjian-team/qingjian-dicts"
+license = "CC-BY-SA-4.0"
+machine_generated = "初稿在基础词库 30 批 LLM 审校中同步挖掘，再经一轮定向终审、多错音补全与程序化读音/索引校验生成"
+bundled = true
+files = ["misreadings.tsv"]

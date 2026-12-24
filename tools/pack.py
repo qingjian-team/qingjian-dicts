@@ -32,7 +32,7 @@ CONVERT = Path(os.environ.get("QINGJIAN_DICT_CONVERT", ROOT.parent / "ime/target
 PART_LIMIT = 95 * 1000 * 1000
 
 # 原样发 TSV、不打成 .qj 的类别
-PLAIN_KINDS = ("reigns", "chars")
+PLAIN_KINDS = ("reigns", "chars", "misreadings")
 
 # 笔顺表写键位（h s p n z），dict-convert 的 pack codes 读数字写法
 STROKE_DIGITS = str.maketrans("hspz", "1235")

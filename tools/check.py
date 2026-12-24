@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SECTIONS = ("official", "community")
 
-KINDS = {"base", "extra", "glossary", "wordlist", "pronunciation", "scheme", "codes", "reigns", "chars"}
+KINDS = {"base", "extra", "glossary", "wordlist", "pronunciation", "scheme", "codes", "reigns", "chars", "misreadings"}
 FORMATS = {"tsv", "rime", "words"}
 
 # 允许的 SPDX 许可：能随开源输入法再分发、允许商用与修改。NC / ND 一类不收，见 CONTRIBUTING.md「许可」。
@@ -102,8 +102,8 @@ def check_meta(path: Path, meta: dict, section: str) -> list[str]:
     rel = path.parent.relative_to(ROOT).parts
     if rel[:2] in (("official", "lexicon"), ("official", "glossary")) and len(rel) > 2 and rel[2] != meta["language"]:
         errors.append(f"放在 {'/'.join(rel[:3])} 下，language 却是 {meta['language']!r}")
-    if meta["kind"] in ("pronunciation", "scheme", "codes", "reigns", "chars") and not meta.get("bundled"):
-        errors.append("音标表、形码方案、辅码码表、年号表与单字表现在只随包（bundled = true），设置页的下载列表不列它们")
+    if meta["kind"] in ("pronunciation", "scheme", "codes", "reigns", "chars", "misreadings") and not meta.get("bundled"):
+        errors.append("音标表、形码方案、辅码码表、年号表、单字表与错音表现在只随包（bundled = true），设置页的下载列表不列它们")
     if meta["kind"] == "codes" and not (path.parent / str(meta.get("dictionary", ""))).is_file():
         errors.append("辅码码表要写 dictionary：算词的编码用的词库（相对本目录的路径）")
     if "glossary" in meta:
@@ -174,6 +174,7 @@ def check_text(file: Path, kind: str, fmt: str) -> list[str]:
         lines = text.split("\n...\n", 1)[1].split("\n")
 
     errors = []
+    seen_misreadings: set[tuple[str, str]] = set()
     for number, line in enumerate(lines, 1):
         if not line or line.startswith("#"):
             continue
@@ -208,6 +209,38 @@ def check_text(file: Path, kind: str, fmt: str) -> list[str]:
         elif fmt == "tsv" and kind == "pronunciation":
             if len(fields) != 2 or not (fields[1].startswith("/") and fields[1].endswith("/") and len(fields[1]) > 2):
                 errors.append(f"{file.name}:{number} 音标表要写成「词\\t/音标/」")
+        elif fmt == "tsv" and kind == "misreadings":
+            ok = len(fields) == 6
+            if ok:
+                word, wrong_py, correct_py, idxs_s, marked_s, note = fields
+                wsyls, csyls = wrong_py.split(" "), correct_py.split(" ")
+                ok = (
+                    len(wsyls) == len(word)
+                    and len(csyls) == len(word)
+                    and all(s.isascii() and s.isalpha() and s.islower() for s in wsyls)
+                    and all(len(s) >= 2 and s[:-1].isascii() and s[:-1].isalpha() and s[:-1].islower() and s[-1] in "12345" for s in csyls)
+                    and wrong_py != " ".join(s[:-1] for s in csyls)
+                    and bool(note.strip())
+                )
+                if ok:
+                    try:
+                        idxs = [int(x) for x in idxs_s.split(",")]
+                        marks = marked_s.split(",")
+                        ok = (
+                            bool(idxs)
+                            and idxs == sorted(set(idxs))
+                            and len(idxs) == len(marks)
+                            and all(0 <= i < len(word) and wsyls[i] != csyls[i][:-1] and m.strip() for i, m in zip(idxs, marks))
+                        )
+                    except ValueError:
+                        ok = False
+            if not ok:
+                errors.append(f"{file.name}:{number} 错音表要写成「词\\t无调误读拼音\\t带调正确拼音\\t错字索引\\t带调正音标注\\t说明」")
+            else:
+                key = (fields[0], fields[1])
+                if key in seen_misreadings:
+                    errors.append(f"{file.name}:{number} 重复的错音条目：{fields[0]} / {fields[1]}")
+                seen_misreadings.add(key)
         elif fmt == "tsv" and kind != "glossary":
             if len(fields) not in (2, 3) or not fields[-1].isdigit():
                 errors.append(f"{file.name}:{number} 要写成「词\\t拼音\\t词频」或「词\\t词频」，词频是整数")
@@ -259,6 +292,7 @@ def check_base_inputs() -> list[str]:
 
 
 GENERAL = ROOT / "official/lexicon/zh/general"
+MISREADINGS = ROOT / "official/lexicon/zh/misreadings"
 TONES = re.compile(r"[1-5]")
 
 
@@ -267,7 +301,7 @@ def entry_keys(file: Path) -> set[tuple[str, str]]:
     keys = set()
     for line in file.read_text("utf-8").splitlines():
         if line and not line.startswith("#"):
-            fields = line.split("	")
+            fields = line.split("\t")
             if len(fields) >= 2:
                 keys.add((fields[0], TONES.sub("", fields[1])))
     return keys
@@ -279,10 +313,18 @@ def check_general_overlap() -> list[str]:
     for file in base_files():
         base |= entry_keys(file)
     overlap = sorted(key for file in sorted((GENERAL / "words").glob("*.tsv")) for key in entry_keys(file) & base)
-    if not overlap:
-        return []
-    sample = "、".join(word for word, _ in overlap[:10])
-    return [f"{len(overlap)} 条和基础词库同词同音（{sample}……），交付稿要先经 tools/general.py 整理"]
+    errors = []
+    if overlap:
+        sample = "、".join(word for word, _ in overlap[:10])
+        errors.append(f"{len(overlap)} 条和基础词库同词同音（{sample}……），交付稿要先经 tools/general.py 整理")
+    mis_file = MISREADINGS / "misreadings.tsv"
+    if mis_file.is_file():
+        mis = entry_keys(mis_file)
+        hijack = sorted(key for file in sorted((GENERAL / "words").glob("*.tsv")) for key in entry_keys(file) & mis)
+        if hijack:
+            sample = "、".join(f"{w}({py})" for w, py in hijack[:10])
+            errors.append(f"{len(hijack)} 条和错音纠错表误读音重合（{sample}……），会截胡正音提示")
+    return errors
 
 
 def git(*args: str) -> str:
@@ -358,7 +400,7 @@ def main(args: list[str]) -> int:
         for error in check_base_inputs():
             print(f"{BASE.relative_to(ROOT)}: {error}")
             failed += 1
-    if BASE / "dict.toml" in tomls or GENERAL / "dict.toml" in tomls:
+    if BASE / "dict.toml" in tomls or GENERAL / "dict.toml" in tomls or MISREADINGS / "dict.toml" in tomls:
         for error in check_general_overlap():
             print(f"{GENERAL.relative_to(ROOT)}: {error}")
             failed += 1
