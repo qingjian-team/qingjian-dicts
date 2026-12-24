@@ -2,7 +2,7 @@ id = "stroke"
 name = "笔画"
 kind = "codes"
 language = "zh"
-version = "1.1.0"
+version = "1.1.1"
 description = "辅码用的笔画码表：单字取前 4 笔加末笔，词由输入法按单字推导"
 author = { name = "青简", url = "https://qingjian.app" }
 credits = ["takushun-wu（han-ideographs-stroke-order）"]

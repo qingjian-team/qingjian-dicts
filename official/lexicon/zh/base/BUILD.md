@@ -2,16 +2,16 @@
 
 ## 本目录的文件
 
-| 文件 | 内容 | 打包 |
+基础词库已全量完成审校、声调补全与分类拆分，全部数据文件位于 [`words/`](words/README.md) 下（5 类 15 张 `.tsv`，打包时由 `tools/pack.py` 按 `dict.toml` 的 `files` 列表归并成单个 `dict.qj`）。
+
+| 路径 | 内容 | 打包 |
 | --- | --- | --- |
-| `words.tsv` | 主表：规范汉字、常用词、语料高频领域词，并好了 `inputs/` 的补充表，带语料词频。它也是训练语言模型时的分词词表 | 是 |
-| `supplement.tsv` | 补充词：从通用扩展词库（V7）挑进来、主表没有的词与读音，词频已换算，与主表同一档。**不进分词词表**，所以和主表分开放：并进主表会改变语言模型 | 是 |
-| `inputs/phrases.tsv` | 语料挖出的高频短语（下面 4c） | 否，已在主表里 |
-| `inputs/mined.tsv` | 语料挖出、原词库没收的词（4b） | 否，已在主表里 |
-| `inputs/manual.tsv` | 人工补充的词：输入日志里选过的、jieba 高频缺词、issue 点名的（4d） | 否，已在主表里 |
-| `inputs/mixed.tsv` | 中英混杂词（4e） | 否，已在主表里 |
-| `inputs/brands.tsv` | 品牌词 | 否，已在主表里 |
-| `inputs/general-subset.tsv` | 通用扩展词库 V7 里机器初筛较好的 247,571 条原始子集（权重是原始的），`lexicon --cleaned` 由它生成 `supplement.tsv`（4f） | 否，用的是生成结果 |
+| `words/chars/` | 单字：`standard.tsv`（常用规范单字，`freq > 0`）与 `rare.tsv`（生僻字，`freq = 0`） | 是 |
+| `words/core/` | 通用核心：`common.tsv`、`idioms.tsv`、`phrases.tsv`、`colloquial.tsv`（口语短句独立存放） | 是 |
+| `words/entities/` | 专名与实体：`brands.tsv`、`mixed.tsv`、`people.tsv`、`places.tsv` | 是 |
+| `words/topics/` | 高频随包主题词：`tech.tsv`、`culture.tsv`、`life.tsv`、`science.tsv`、`slang.tsv` | 是 |
+
+> 历史上的单表 `words.tsv`、`supplement.tsv` 及 `inputs/`（`phrases.tsv`/`mined.tsv`/`manual.tsv`/`mixed.tsv`/`brands.tsv`/`general-subset.tsv`）已全部清洗并归入 `words/`；下方保留最初从上游原始语料重建的命令记录作历史参考。
 
 上游原始数据在 [`../../../upstream/`](../../../upstream/)。
 
