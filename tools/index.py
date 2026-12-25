@@ -23,6 +23,9 @@ SECTIONS = ("official", "community")
 # 清单格式；改了字段的写法就加一，输入法的 dict_index 同时改
 FORMAT = 1
 
+# 官网的词条投稿页，设置页据此显示「贡献词条」；只认 https://qingjian.app/ 下的地址，留空就不显示
+CONTRIBUTE_URL = ""
+
 
 def dict_tomls() -> dict[str, tuple[str, dict]]:
     found = {}
@@ -70,7 +73,13 @@ def main(args: list[str]) -> int:
         })
     entries.sort(key=lambda entry: (not entry["official"], entry["kind"] != "extra", entry["id"]))
     bundled.sort(key=lambda entry: entry["id"])
-    INDEX.write_text(json.dumps({"format": FORMAT, "dicts": entries, "bundled": bundled}, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    index = {
+        "format": FORMAT,
+        **({"contribute_url": CONTRIBUTE_URL} if CONTRIBUTE_URL else {}),
+        "dicts": entries,
+        "bundled": bundled,
+    }
+    INDEX.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", "utf-8")
     print(f"index.json：可下载 {len(entries)} 本，随包 {len(bundled)} 本")
     return 0
 
