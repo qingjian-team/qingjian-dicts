@@ -2,7 +2,7 @@ id = "base"
 name = "基础词库"
 kind = "base"
 language = "zh"
-version = "1.1.0"
+version = "1.1.1"
 description = "随输入法安装的基础词库：按单字、通用核心、实体、主题分类拆表（words/），全量带规范声调与语料词频。"
 author = { name = "青简", url = "https://qingjian.app" }
 credits = ["toolsfox", "luo jiyin", "YIMING LI"]

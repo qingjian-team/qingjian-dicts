@@ -2,7 +2,7 @@ id = "misreadings"
 name = "错音纠错表"
 kind = "misreadings"
 language = "zh"
-version = "1.0.0"
+version = "1.0.1"
 description = "大众常见错音容错与正音提示表（按《现代汉语词典》第 7 版审音，如打 tengman 出「藤蔓 wàn」），支持一词多错音与双字同错，随输入法安装。"
 author = { name = "青简", url = "https://qingjian.app" }
 homepage = "https://github.com/qingjian-team/qingjian-dicts"
