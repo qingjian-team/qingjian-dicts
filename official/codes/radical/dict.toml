@@ -1,0 +1,16 @@
+id = "radical"
+name = "部首"
+kind = "codes"
+language = "zh"
+version = "1.0.0"
+description = "辅码用的部首码表：单字取第一块部件的读音首字母，词由输入法按单字推导"
+author = { name = "px9006", url = "https://github.com/px9006" }
+credits = ["開放詞典網（漢語拆字字典）"]
+homepage = "http://kaifangcidian.com/"
+license = "CC-BY-3.0"
+machine_generated = "由 tools/radical.py 从 official/chars/chaizi 与 official/chars/stroke-order 生成。"
+bundled = true
+files = ["table.tsv"]
+# 码是部首读音的单个小写字母，打包时不要再按笔画转换成数字键位
+codes = "letters"
+dictionary = "../../lexicon/zh/base/words/chars/standard.tsv"
