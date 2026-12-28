@@ -346,6 +346,24 @@
       "official": true
     },
     {
+      "id": "first-component",
+      "name": "首部件",
+      "kind": "codes",
+      "language": "zh",
+      "version": "1.0.0",
+      "tag": "first-component-v1.0.0",
+      "bytes": 79368,
+      "qj_format": 1,
+      "license": "CC-BY-3.0",
+      "description": "辅码用的首部件码表：单字取拆字第一块读音的首字母，词由输入法按单字推导",
+      "author": {
+        "name": "px9006",
+        "url": "https://github.com/px9006"
+      },
+      "machine_generated": "由 tools/first_component.py 从 official/chars/chaizi、official/chars/stroke-order 与基础词库的单字读音生成。",
+      "official": true
+    },
+    {
       "id": "general",
       "name": "通用扩展词库",
       "kind": "extra",
