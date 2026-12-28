@@ -18,7 +18,7 @@ concurrency:
 env:
   # 打包用的 dict-convert 钉在输入法仓库的固定提交上，换打包器要改这里
   IME_REPO: qingjian-team/qingjian
-  IME_REF: bea1994201893fd9c4920d26084e61f0cf9d8993
+  IME_REF: 93b89731f1818174a01ef60f935a06fff566e77d
 
 jobs:
   release:
@@ -43,7 +43,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         if: steps.pending.outputs.tags != ''
         with:
-          toolchain: 1.96.0
+          toolchain: 1.100.0
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         if: steps.pending.outputs.tags != ''

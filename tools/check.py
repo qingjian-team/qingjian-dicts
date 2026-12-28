@@ -156,7 +156,7 @@ def check_strokes(file: Path, number: int, fields: list[str]) -> list[str]:
     return [f"{file.name}:{number} 笔顺表要写成「字\\t笔顺」，笔顺只用 h s p n z，只给辅码用的字第三列写 aux"]
 
 
-def check_text(file: Path, kind: str, fmt: str) -> list[str]:
+def check_text(file: Path, kind: str, fmt: str, letters: bool = False) -> list[str]:
     data = file.read_bytes()
     if data.startswith(b"\xef\xbb\xbf"):
         return [f"{file.name} 带 BOM"]
@@ -189,7 +189,12 @@ def check_text(file: Path, kind: str, fmt: str) -> list[str]:
             if len(fields) not in (2, 3) or not fields[1].isascii() or not fields[1].isalpha() or (len(fields) == 3 and not fields[2].isdigit()):
                 errors.append(f"{file.name}:{number} 码表要写成「词\\t编码\\t词频」，编码只用字母")
         elif fmt == "tsv" and kind == "codes":
-            errors += check_strokes(file, number, fields)
+            if letters:
+                ok = len(fields) == 2 and len(fields[0]) == 1 and len(fields[1]) == 1 and fields[1].isascii() and fields[1].islower() and fields[1].isalpha()
+                if not ok:
+                    errors.append(f"{file.name}:{number} 字母码表要写成「字\\t码」，码是一个小写字母 a–z")
+            else:
+                errors += check_strokes(file, number, fields)
         elif fmt == "tsv" and kind == "chars" and file.name == "stroke-order.tsv":
             errors += check_strokes(file, number, fields)
         elif fmt == "tsv" and kind == "chars":
@@ -392,7 +397,7 @@ def main(args: list[str]) -> int:
             if not file.is_file():
                 errors.append(f"files 里的 {name} 不存在")
             else:
-                errors += check_text(file, meta.get("kind", ""), meta.get("format", "tsv"))
+                errors += check_text(file, meta.get("kind", ""), meta.get("format", "tsv"), meta.get("codes") == "letters")
         for error in errors:
             print(f"{rel.parent}: {error}")
         failed += bool(errors)
